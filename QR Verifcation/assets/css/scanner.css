@@ -1,0 +1,268 @@
+/**
+ * Airport Boarding-Pass Style QR Scanner Stylesheet
+ */
+
+:root {
+  --scanner-glow: rgba(56, 189, 248, 0.4);
+  --laser-color: #38bdf8;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+}
+
+/* Scanner Container */
+.scanner-viewport-wrapper {
+  position: relative;
+  background-color: #0b1120;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#qr-reader {
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+#qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: cover !important;
+  border-radius: 1.25rem;
+}
+
+#qr-reader__scan_region {
+  background: transparent !important;
+}
+
+/* Reticle / Targeting Frame */
+.scanner-reticle-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--laser-color);
+  border-style: solid;
+}
+
+.corner-tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+.corner-tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+.corner-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+.corner-br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+/* Animated Laser Scan Beam */
+.scanner-laser {
+  position: absolute;
+  left: 5%;
+  width: 90%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--laser-color), #ffffff, var(--laser-color), transparent);
+  box-shadow: 0 0 15px var(--laser-color), 0 0 8px #ffffff;
+  border-radius: 50%;
+  animation: laserScan 2.4s ease-in-out infinite;
+  display: none;
+}
+
+.scanner-laser.active {
+  display: block;
+}
+
+@keyframes laserScan {
+  0% { top: 10%; opacity: 0.2; }
+  50% { top: 88%; opacity: 1; }
+  100% { top: 10%; opacity: 0.2; }
+}
+
+/* Idle / Stopped State Placeholder */
+.scanner-placeholder {
+  color: #94a3b8;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  z-index: 5;
+}
+
+.scanner-placeholder .icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+/* HUD Overlay on Viewport */
+.scanner-hud-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(11, 17, 32, 0.85));
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 15;
+}
+
+/* Live Status Badge */
+.status-pill {
+  padding: 0.35rem 0.85rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.status-pill.ready { background: #334155; color: #cbd5e1; }
+.status-pill.scanning { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+.status-pill.verifying { background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; }
+
+/* Large Instant Verification Result Card (Airport Boarding Pass Modal / Banner) */
+.verification-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Success Card */
+.verification-card-overlay.success {
+  display: flex;
+  background: rgba(6, 78, 59, 0.95);
+  color: #ffffff;
+}
+
+/* Duplicate Card */
+.verification-card-overlay.warning {
+  display: flex;
+  background: rgba(120, 53, 15, 0.95);
+  color: #ffffff;
+}
+
+/* Danger / Invalid Card */
+.verification-card-overlay.danger {
+  display: flex;
+  background: rgba(127, 29, 29, 0.95);
+  color: #ffffff;
+}
+
+.verification-inner-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.boarding-pass-badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  padding: 0.4rem 1.25rem;
+  border-radius: 2rem;
+  margin-bottom: 1rem;
+}
+
+.boarding-pass-badge.success { background: #10b981; color: #ffffff; }
+.boarding-pass-badge.warning { background: #f59e0b; color: #000000; }
+.boarding-pass-badge.danger  { background: #ef4444; color: #ffffff; }
+
+.verification-icon-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+}
+
+.verification-icon-circle.success { background: rgba(16, 185, 129, 0.25); color: #34d399; }
+.verification-icon-circle.warning { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
+.verification-icon-circle.danger  { background: rgba(239, 68, 68, 0.25);  color: #f87171; }
+
+.passenger-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.boarding-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 1rem;
+  border-radius: 1rem;
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.boarding-details-grid .label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.boarding-details-grid .val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Real-Time Scan Logs Table */
+.recent-scan-row {
+  animation: highlightNew 1.2s ease-out;
+}
+
+@keyframes highlightNew {
+  0% { background-color: rgba(16, 185, 129, 0.25); }
+  100% { background-color: transparent; }
+}
+
+/* Audio Wave Visualizer */
+.audio-indicator {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.audio-indicator:hover {
+  opacity: 0.8;
+}

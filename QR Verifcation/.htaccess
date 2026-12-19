@@ -1,0 +1,19 @@
+# Apache Configuration for XAMPP
+# QR Code-Based Student Attendance Verification System
+
+Options -Indexes
+
+# Enable UTF-8 encoding
+AddDefaultCharset UTF-8
+
+# Protect sensitive database export in web root if accessed directly
+<Files "qr_attendance.sql">
+    Require all denied
+</Files>
+
+# Set PHP error reporting and session security headers if mod_headers is enabled
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
